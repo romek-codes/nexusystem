@@ -3,6 +3,7 @@
   "permissions": {
     "defaultMode": "auto",
     "ask": [
+      "Bash(curl *coolify.romek.codes/api/*)",
       "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
