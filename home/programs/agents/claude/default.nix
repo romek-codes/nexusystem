@@ -109,7 +109,9 @@ in
       --arg highlightJs "${../playwright-highlight.js}" \
       --arg coolifyScript 'export COOLIFY_ACCESS_TOKEN="$(tr -d "[:space:]" < "$HOME/.config/coolify/token")"; exec ${pkgs.nodejs}/bin/npx -y @masonator/coolify-mcp' \
       --arg sh "${pkgs.runtimeShell}" \
+      --arg grafanaCmd "${lib.getExe pkgs.mcp-grafana}" \
       '.mcpServers = (.mcpServers // {})
+       | if .mcpServers.grafana then .mcpServers.grafana |= (.command = $grafanaCmd | .args = ["-t", "stdio"]) else . end
        | .mcpServers.nixos = {"type": "stdio", "command": $nixosCmd, "args": []}
        | .mcpServers.memory = {"type": "stdio", "command": $memoryCmd, "args": [], "env": {"MEMORY_FILE_PATH": $memoryPath}}
        | .mcpServers.playwright = {"type": "stdio", "command": $playwrightCmd, "args": ["--isolated", "--init-script", $highlightJs]}
