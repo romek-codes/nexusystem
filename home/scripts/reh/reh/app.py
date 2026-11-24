@@ -26,6 +26,7 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 
 STATE_DIR = Path.home() / ".local" / "state" / "reh"
 LOG_PATH = STATE_DIR / "reh.log"
+FULLTEXT_CACHE_PATH = STATE_DIR / "fulltext.json"
 
 
 @dataclass(frozen=True)
@@ -423,21 +424,6 @@ def load_transcript_lines(
     return _dedupe_lines(lines)
 
 
-def rg_matching_paths(needle: str, paths: list[str]) -> set[str] | None:
-    """Cheap prefilter over raw JSONL; None means rg was unusable."""
-    try:
-        result = subprocess.run(
-            ["rg", "-l", "-F", "-i", "--", needle, *paths],
-            capture_output=True,
-            text=True,
-        )
-    except OSError:
-        return None
-    if result.returncode not in (0, 1):
-        return None
-    return set(result.stdout.splitlines())
-
-
 def load_recent_messages(record: SessionRecord, count: int) -> list[str]:
     if count == 0:
         return []
@@ -574,7 +560,7 @@ class RehApp(App[None]):
         self.fulltext = False
         self.fulltext_ids: set[str] = set()
         self.fulltext_pending = False
-        self.fulltext_cache: dict[str, tuple[float, str]] = {}
+        self.fulltext_cache: dict[str, list] | None = None
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
@@ -647,35 +633,52 @@ class RehApp(App[None]):
         self.refresh_status()
         self.run_fulltext_search(needle, list(self.all_sessions))
 
-    def transcript_search_text(self, record: SessionRecord) -> str:
-        cached = self.fulltext_cache.get(record.transcript_path)
+    def load_fulltext_cache(self) -> dict[str, list]:
+        if self.fulltext_cache is None:
+            try:
+                self.fulltext_cache = json.loads(FULLTEXT_CACHE_PATH.read_text())
+            except (OSError, ValueError):
+                self.fulltext_cache = {}
+        return self.fulltext_cache
+
+    def save_fulltext_cache(self, sessions: list[SessionRecord]) -> None:
+        live = {r.transcript_path for r in sessions}
+        cache = {k: v for k, v in dict(self.load_fulltext_cache()).items() if k in live}
+        try:
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = FULLTEXT_CACHE_PATH.with_suffix(".tmp")
+            tmp.write_text(json.dumps(cache))
+            os.replace(tmp, FULLTEXT_CACHE_PATH)
+        except OSError as exc:
+            log_event(f"fulltext cache save failed: {exc}")
+
+    def transcript_search_text(self, record: SessionRecord) -> tuple[str, bool]:
+        """Return (lowercased user/assistant text, whether it was freshly parsed)."""
+        cache = self.load_fulltext_cache()
+        cached = cache.get(record.transcript_path)
         if cached and cached[0] == record.updated_at:
-            return cached[1]
+            return cached[1], False
         text = "\n".join(
             load_transcript_lines(record, preview_limit=sys.maxsize)
         ).lower()
-        self.fulltext_cache[record.transcript_path] = (record.updated_at, text)
-        return text
+        cache[record.transcript_path] = [record.updated_at, text]
+        return text, True
 
     @work(thread=True, exclusive=True, group="fulltext")
     def run_fulltext_search(self, needle: str, sessions: list[SessionRecord]) -> None:
         time.sleep(0.3)  # debounce: a newer keystroke cancels this worker
         worker = get_current_worker()
-        if worker.is_cancelled:
-            return
-        candidates = sessions
-        # Raw JSON escapes quotes, backslashes and (for Codex) non-ASCII, so rg
-        # would miss those; fall back to parsing every transcript.
-        if needle.isascii() and '"' not in needle and "\\" not in needle:
-            paths = rg_matching_paths(needle, [r.transcript_path for r in sessions])
-            if paths is not None:
-                candidates = [r for r in sessions if r.transcript_path in paths]
         ids: set[str] = set()
-        for record in candidates:
+        parsed = False
+        for record in sessions:
             if worker.is_cancelled:
                 return
-            if needle in self.transcript_search_text(record):
+            text, fresh = self.transcript_search_text(record)
+            parsed |= fresh
+            if needle in text:
                 ids.add(record.session_id)
+        if parsed:
+            self.save_fulltext_cache(sessions)
         self.call_from_thread(self.apply_fulltext_results, ids)
 
     def apply_fulltext_results(self, ids: set[str]) -> None:
