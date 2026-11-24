@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
   reh = pkgs.python3Packages.buildPythonApplication {
     pname = "reh";
@@ -9,6 +9,7 @@ let
     dependencies = with pkgs.python3Packages; [
       textual
     ];
+    makeWrapperArgs = [ "--prefix" "PATH" ":" (lib.makeBinPath [ pkgs.ripgrep ]) ];
   };
 in
 {

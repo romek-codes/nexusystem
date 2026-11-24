@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from textual import work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
@@ -19,6 +20,7 @@ from textual.events import Key
 from textual.reactive import reactive
 from textual.widgets import DataTable, Header, Input, Static, TextArea
 from textual.widgets.text_area import Selection
+from textual.worker import get_current_worker
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -421,6 +423,21 @@ def load_transcript_lines(
     return _dedupe_lines(lines)
 
 
+def rg_matching_paths(needle: str, paths: list[str]) -> set[str] | None:
+    """Cheap prefilter over raw JSONL; None means rg was unusable."""
+    try:
+        result = subprocess.run(
+            ["rg", "-l", "-F", "-i", "--", needle, *paths],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode not in (0, 1):
+        return None
+    return set(result.stdout.splitlines())
+
+
 def load_recent_messages(record: SessionRecord, count: int) -> list[str]:
     if count == 0:
         return []
@@ -503,6 +520,7 @@ class RehApp(App[None]):
     BINDINGS = [
         Binding("q", "quit", "Quit"),
         Binding("/", "focus_search", "Search"),
+        Binding("tab", "toggle_fulltext", "Full text", priority=True),
         Binding("escape", "handle_escape", "Back"),
         Binding("g", "handle_g", "Top", show=False),
         Binding("G", "goto_end", "End", show=False),
@@ -553,6 +571,10 @@ class RehApp(App[None]):
         self.transcript_preview_cache: dict[str, str] = {}
         self.loaded_transcript_session_id: str | None = None
         self.loaded_transcript_text: str = ""
+        self.fulltext = False
+        self.fulltext_ids: set[str] = set()
+        self.fulltext_pending = False
+        self.fulltext_cache: dict[str, tuple[float, str]] = {}
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
@@ -607,6 +629,59 @@ class RehApp(App[None]):
         self.update_search_placeholder()
         self.show_search_modal(True)
         search.focus()
+
+    def action_toggle_fulltext(self) -> None:
+        if self.search_target != "sessions":
+            return
+        self.fulltext = not self.fulltext
+        self.update_search_placeholder()
+        self.start_session_search()
+
+    def start_session_search(self) -> None:
+        needle = self.search_text.strip().lower()
+        if not self.fulltext or not needle:
+            self.fulltext_pending = False
+            self.refresh_table()
+            return
+        self.fulltext_pending = True
+        self.refresh_status()
+        self.run_fulltext_search(needle, list(self.all_sessions))
+
+    def transcript_search_text(self, record: SessionRecord) -> str:
+        cached = self.fulltext_cache.get(record.transcript_path)
+        if cached and cached[0] == record.updated_at:
+            return cached[1]
+        text = "\n".join(
+            load_transcript_lines(record, preview_limit=sys.maxsize)
+        ).lower()
+        self.fulltext_cache[record.transcript_path] = (record.updated_at, text)
+        return text
+
+    @work(thread=True, exclusive=True, group="fulltext")
+    def run_fulltext_search(self, needle: str, sessions: list[SessionRecord]) -> None:
+        time.sleep(0.3)  # debounce: a newer keystroke cancels this worker
+        worker = get_current_worker()
+        if worker.is_cancelled:
+            return
+        candidates = sessions
+        # Raw JSON escapes quotes, backslashes and (for Codex) non-ASCII, so rg
+        # would miss those; fall back to parsing every transcript.
+        if needle.isascii() and '"' not in needle and "\\" not in needle:
+            paths = rg_matching_paths(needle, [r.transcript_path for r in sessions])
+            if paths is not None:
+                candidates = [r for r in sessions if r.transcript_path in paths]
+        ids: set[str] = set()
+        for record in candidates:
+            if worker.is_cancelled:
+                return
+            if needle in self.transcript_search_text(record):
+                ids.add(record.session_id)
+        self.call_from_thread(self.apply_fulltext_results, ids)
+
+    def apply_fulltext_results(self, ids: set[str]) -> None:
+        self.fulltext_ids = ids
+        self.fulltext_pending = False
+        self.refresh_table()
 
     def action_handle_escape(self) -> None:
         if self.focused and self.focused.id == "search":
@@ -838,7 +913,7 @@ class RehApp(App[None]):
             self.refresh_detail_search()
         else:
             self.search_text = event.value
-            self.refresh_table()
+            self.start_session_search()
 
     def on_data_table_row_highlighted(self, _: DataTable.RowHighlighted) -> None:
         self.g_pending = False
@@ -861,7 +936,7 @@ class RehApp(App[None]):
         self.visual_anchor = None
         self.loaded_transcript_session_id = None
         self.loaded_transcript_text = ""
-        self.refresh_table()
+        self.start_session_search()
 
     def filtered_sessions(self) -> list[SessionRecord]:
         sessions = self.all_sessions
@@ -870,7 +945,9 @@ class RehApp(App[None]):
                 record for record in sessions if record.tool == self.filter_mode
             ]
         needle = self.search_text.strip().lower()
-        if needle:
+        if needle and self.fulltext:
+            sessions = [r for r in sessions if r.session_id in self.fulltext_ids]
+        elif needle:
             sessions = [record for record in sessions if needle in record.search_text]
         return sessions
 
@@ -905,6 +982,7 @@ class RehApp(App[None]):
         mode = "details" if self.focused and self.focused.id == "details" else "table"
         status = (
             f"mode={mode}  filter={self.filter_mode}  happy={happy_label}({happy_state})  search={self.search_target}  "
+            f"fulltext={'searching' if self.fulltext_pending else 'on' if self.fulltext else 'off'}  "
             f"sessions={len(self.visible_sessions)}/{len(self.all_sessions)}"
         )
         self.query_one("#status", Static).update(status)
@@ -1001,7 +1079,11 @@ class RehApp(App[None]):
         if self.search_target == "details":
             search.placeholder = "Search details"
         else:
-            search.placeholder = "Filter sessions"
+            search.placeholder = (
+                "Search transcripts (tab: metadata)"
+                if self.fulltext
+                else "Filter sessions (tab: transcripts)"
+            )
         self.refresh_helpbar()
 
     def refresh_detail_search(self) -> None:
@@ -1113,11 +1195,11 @@ class RehApp(App[None]):
             if self.search_target == "details":
                 text = "h/backspace list  j/k move  l right  w/e/b word  v/V select  y/yy yank  gg top  G end  / search  n/p match  ^p palette  f12 debug"
             else:
-                text = "enter resume  l details  j/k move  gg top  G end  1/2/3 filter  h happy  / search  r reload  ^p palette  f12 debug"
+                text = "enter resume  l details  j/k move  gg top  G end  1/2/3 filter  h happy  / search  tab fulltext  r reload  ^p palette  f12 debug"
         elif focused == "details":
             text = "h/backspace list  j/k move  l right  w/e/b word  v/V select  y/yy yank  gg top  G end  / search  n/p match  ^p palette  f12 debug"
         else:
-            text = "enter resume  l details  j/k move  gg top  G end  1/2/3 filter  h happy  / search  r reload  ^p palette  f12 debug"
+            text = "enter resume  l details  j/k move  gg top  G end  1/2/3 filter  h happy  / search  tab fulltext  r reload  ^p palette  f12 debug"
         self.query_one("#helpbar", Static).update(text)
 
     def refresh_chrome(self) -> None:
