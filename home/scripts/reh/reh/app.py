@@ -8,7 +8,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -655,13 +655,24 @@ class RehApp(App[None]):
     def transcript_search_text(self, record: SessionRecord) -> tuple[str, bool]:
         """Return (lowercased user/assistant text, whether it was freshly parsed)."""
         cache = self.load_fulltext_cache()
+        # Claude subagents can't be resumed alone; their text counts for the parent.
+        parts = [record]
+        if record.tool == "claude":
+            subagents = Path(record.transcript_path).with_suffix("") / "subagents"
+            parts += [
+                replace(record, transcript_path=str(path), updated_at=path.stat().st_mtime)
+                for path in sorted(subagents.glob("*.jsonl"))
+            ]
+        stamp = [max(part.updated_at for part in parts), len(parts)]
         cached = cache.get(record.transcript_path)
-        if cached and cached[0] == record.updated_at:
+        if cached and cached[0] == stamp:
             return cached[1], False
         text = "\n".join(
-            load_transcript_lines(record, preview_limit=sys.maxsize)
+            line
+            for part in parts
+            for line in load_transcript_lines(part, preview_limit=sys.maxsize)
         ).lower()
-        cache[record.transcript_path] = [record.updated_at, text]
+        cache[record.transcript_path] = [stamp, text]
         return text, True
 
     @work(thread=True, exclusive=True, group="fulltext")
@@ -679,9 +690,12 @@ class RehApp(App[None]):
                 ids.add(record.session_id)
         if parsed:
             self.save_fulltext_cache(sessions)
-        self.call_from_thread(self.apply_fulltext_results, ids)
+        if not worker.is_cancelled:
+            self.call_from_thread(self.apply_fulltext_results, needle, ids)
 
-    def apply_fulltext_results(self, ids: set[str]) -> None:
+    def apply_fulltext_results(self, needle: str, ids: set[str]) -> None:
+        if not self.is_running or not self.fulltext or needle != self.search_text.strip().lower():
+            return  # app exiting, or stale result from an older keystroke
         self.fulltext_ids = ids
         self.fulltext_pending = False
         self.refresh_table()
