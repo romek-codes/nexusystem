@@ -88,6 +88,7 @@ in
       (bind "${shiftModKey} + E" (exec "rofimoji -f geometric_shapes geometric_shapes_extended nerd_font emojis")) # Nerdfont and emoji picker with rofi
 
       (bind "${modKey} + F2" (exec "blue-light-filter")) # Toggle blue light
+      (bind "${modKey} + M" (exec "mirror-toggle")) # Toggle mirror/extend on presentation screens
       (bind "${modKey} + G" "${hyprsplitLuaExpr}.dsp.grab_rogue_windows()") # Grab hyprsplit rogue windows
     ] ++ (builtins.concatLists (builtins.genList (i:
       let

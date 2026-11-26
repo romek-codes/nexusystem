@@ -14,6 +14,8 @@ selected=$(rofi -i -dmenu -show-icons -matching fuzzy -sorting-method fzf -sort 
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Toggle blue light filter (SUPER + F2)" "preferences-desktop-display-nightcolor" "blf eye strain redshift flux"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
+		"Toggle screen mirror (SUPER + M)" "video-display" "mirror extend tv projector presentation beamer monitor display duplicate"
+	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Color picker" "color-picker" "cp pick color hex rgb design development"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"File explorer (SUPER + E)" "system-file-manager" "browse folder directory thunar manager"
@@ -186,6 +188,9 @@ elif [[ "$selected" == *"Search open windows"* ]]; then
 	command_found=1
 elif [[ "$selected" == *"Toggle blue light filter"* ]]; then
 	blue-light-filter
+	command_found=1
+elif [[ "$selected" == *"Toggle screen mirror"* ]]; then
+	mirror-toggle
 	command_found=1
 elif [[ "$selected" == *"Toggle light / dark theme"* ]]; then
 	theme-toggle-light-dark

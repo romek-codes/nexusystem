@@ -18,5 +18,6 @@
     ./package-audit
     ./reh
     ./ai-usage
+    ./mirror-toggle
   ];
 }
