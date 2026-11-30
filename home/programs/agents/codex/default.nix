@@ -148,6 +148,9 @@ in
     [mcp_servers.playwright]
     command = "${lib.getExe pkgs.playwright-mcp}"
     args = ["--isolated", "--init-script", "${../playwright-highlight.js}"]
+    # Codex strips the env for MCP servers: without these the browser runs headless or on
+    # XWayland (class "Chromium-browser"), which misses the Hyprland no-focus rule.
+    env_vars = ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "NIXOS_OZONE_WL", "ELECTRON_OZONE_PLATFORM_HINT"]
     ${atlassianToml}
     EOF
 
