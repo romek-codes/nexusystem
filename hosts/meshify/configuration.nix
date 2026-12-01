@@ -4,6 +4,10 @@
 
   home-manager.users."${config.var.username}" = import ./home.nix;
 
+  # Keep local builds responsive, including memory-heavy Rust builds.
+  nix.settings.max-jobs = 1;
+  nix.settings.cores = 2;
+
   services.udev.extraRules = ''
     # OBS virtual camera
     KERNEL=="video[0-9]*", GROUP="video", MODE="0666"
