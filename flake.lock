@@ -2143,6 +2143,7 @@
         "pear-desktop-plugins": "pear-desktop-plugins",
         "pineconemc": "pineconemc",
         "sops-nix": "sops-nix",
+        "nixpkgs-vesktop": "nixpkgs-vesktop",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
         "textfox": "textfox",
@@ -2583,6 +2584,22 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "nixpkgs-vesktop": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "ref": "nixos-unstable",
         "type": "github"
       }
     },

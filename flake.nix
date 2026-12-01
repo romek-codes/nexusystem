@@ -1,6 +1,8 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Update Vesktop independently with: nix flake update nixpkgs-vesktop
+    nixpkgs-vesktop.url = "github:NixOS/nixpkgs/nixos-unstable";
     hyprland = {
       url = "github:hyprwm/Hyprland";
     };
