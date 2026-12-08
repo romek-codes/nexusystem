@@ -43,6 +43,11 @@ writeShellScript "agent-guard" ''
     && printf '%s' "$cmd" | ${gnugrep}/bin/grep -qiE 'co-authored-by:.*(claude|codex|anthropic|openai)'; then
     block "no AI Co-Authored-By trailers in commits"
   fi
+  # AI session links (remote sessions are told to append them to commits and PR bodies).
+  if printf '%s' "$cmd" | ${gnugrep}/bin/grep -qE '\bgit\b.*\bcommit\b|\bgh\b.*\bpr\b.*\b(create|edit)\b' \
+    && printf '%s' "$cmd" | ${gnugrep}/bin/grep -qiE 'claude-session:|claude\.ai/code/session'; then
+    block "no Claude-Session trailers or AI session links in commit messages or PR bodies"
+  fi
 
   q="(\"[^\"]*\"|'[^']*'|[^[:space:]]+)"
   # Codex's command rules inspect shell segments. Anchor this hook at the start
