@@ -1597,6 +1597,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-vesktop": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-wine": {
       "locked": {
         "lastModified": 1735834308,
@@ -2000,11 +2016,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1779709887,
-        "narHash": "sha256-b3NLPhVYk53EJSlFSoRhNJYu9icWCc/22sU4XyepFcM=",
+        "lastModified": 1796723806,
+        "narHash": "sha256-6GIPUT41gEmmlDIs//DV8FavNzXKqOkLJafek3w2QKI=",
         "owner": "romek-codes",
         "repo": "pear-desktop-plugins",
-        "rev": "d8b3a6b48fa03b69a4f3441f9b2da5b1709e414b",
+        "rev": "cf456031263ccf18a19a30a4132db5e7816f56e7",
         "type": "github"
       },
       "original": {
@@ -2137,13 +2153,13 @@
         "nixarr": "nixarr",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_13",
+        "nixpkgs-vesktop": "nixpkgs-vesktop",
         "noctalia": "noctalia",
         "nurpkgs": "nurpkgs",
         "optmz": "optmz",
         "pear-desktop-plugins": "pear-desktop-plugins",
         "pineconemc": "pineconemc",
         "sops-nix": "sops-nix",
-        "nixpkgs-vesktop": "nixpkgs-vesktop",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
         "textfox": "textfox",
@@ -2584,22 +2600,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "nixpkgs-vesktop": {
-      "locked": {
-        "lastModified": 1795761588,
-        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "ref": "nixos-unstable",
         "type": "github"
       }
     },
