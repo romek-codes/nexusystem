@@ -23,6 +23,8 @@
     gnome-calendar # Calendar
     gnome-clocks
     croc # for sending files across devices
+    hcloud # Hetzner Cloud CLI
+    rclone # S3 / Hetzner Object Storage
     calibre # ebooks
     onlyoffice-desktopeditors # Office stuff
     # TODO: Broken in current update?
