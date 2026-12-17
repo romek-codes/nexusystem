@@ -8,6 +8,10 @@
 # the secret NAME, the MCP types the value and redacts it from tool output.
 # Values only travel through a pipe; agents read the names from secrets.md.
 let
+  # Dark color scheme for every page (prefers-color-scheme: dark).
+  config = pkgs.writeText "playwright-mcp-config.json" (
+    builtins.toJSON { browser.contextOptions.colorScheme = "dark"; }
+  );
   jq = lib.getExe pkgs.jq;
   rbw = lib.getExe pkgs.rbw;
 in
@@ -17,7 +21,7 @@ pkgs.writeShellScript "playwright-mcp" ''
   index="$dir/secrets.md"
   folder="''${PLAYWRIGHT_MCP_SECRETS_FOLDER:-Agents}"
   mkdir -p -m 700 "$dir"
-  set -- --isolated --init-script ${./playwright-highlight.js} "$@"
+  set -- --isolated --config ${config} --init-script ${./playwright-highlight.js} "$@"
   if [ -s "$state" ]; then
     chmod 600 "$state"
     set -- --storage-state "$state" "$@"
