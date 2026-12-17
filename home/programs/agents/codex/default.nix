@@ -8,7 +8,39 @@ let
   hostInstructions = import ../system-agents.nix { inherit config; };
   memoryFilePath = "${config.home.homeDirectory}/.local/share/agent-memory/memory.json";
   codexLimits = pkgs.callPackage ../codex-limits.nix { };
-  playwrightMcp = pkgs.callPackage ../playwright-mcp.nix { };
+  codexMcpServers = builtins.filter (server: builtins.elem "codex" server.clients) (
+    import ../mcp-servers.nix { inherit lib pkgs config; }
+  );
+  toToml = builtins.toJSON;
+  codexMcpToml = pkgs.writeText "codex-mcp-servers.toml" (
+    lib.concatMapStrings (server: ''
+
+      [mcp_servers.${server.name}]
+    ''
+    + (
+      if server.url != null then
+        ''
+          url = ${toToml server.url}
+        ''
+      else
+        ''
+          command = ${toToml server.command}
+        ''
+        + lib.optionalString (server.args != [ ]) ''
+          args = ${toToml server.args}
+        ''
+    )
+    + lib.optionalString (server.codexEnvVars != [ ]) ''
+      env_vars = ${toToml server.codexEnvVars}
+    ''
+    + lib.optionalString (server.env != { }) (
+      ''
+
+        [mcp_servers.${server.name}.env]
+      ''
+      + lib.concatStrings (lib.mapAttrsToList (k: v: "${k} = ${toToml v}\n") server.env)
+    )) codexMcpServers
+  );
   # Local port of openai/codex#31061 (prefix_rule reviewer = "user"), so publish
   # rules in guard.rules reach the user while auto-review handles the rest.
   # Also: MCP tools with approval_mode = "prompt" (Atlassian writes) ask the user.
@@ -119,10 +151,8 @@ in
             !in_table && /^[[:space:]]*(model|model_reasoning_effort|vim_mode_default|sandbox_mode|approval_policy|approvals_reviewer|developer_instructions)[[:space:]]*=/ { next }
             in_tui && /^[[:space:]]*(vim_mode_default|notifications|notification_method|notification_condition)[[:space:]]*=/ { next }
             in_tui && /^\[tui\]/ { skip = 0; print; print "vim_mode_default = true"; print "notifications = true"; print "notification_method = \"bel\""; print "notification_condition = \"always\""; tui_seen = 1; next }
-            /^\[mcp_servers\.nixos(\.|\])/{ skip = 1; next }
-            /^\[mcp_servers\.memory(\.|\])/{ skip = 1; next }
-            /^\[mcp_servers\.playwright(\.|\])/{ skip = 1; next }
-            /^\[apps\._default\]$/ { skip = 0; apps_default_seen = 1; in_apps_default = 1; print; print "default_tools_approval_mode = \"writes\""; print "approvals_reviewer = \"user\""; next }
+            ${lib.concatMapStrings (server: ''/^\[mcp_servers\.${server.name}(\.|\])/{ skip = 1; next }
+            '') codexMcpServers}            /^\[apps\._default\]$/ { skip = 0; apps_default_seen = 1; in_apps_default = 1; print; print "default_tools_approval_mode = \"writes\""; print "approvals_reviewer = \"user\""; next }
             /^\[/ { in_apps_default = 0 }
             in_apps_default && /^[[:space:]]*(default_tools_approval_mode|approvals_reviewer)[[:space:]]*=/ { next }
             ${lib.optionalString (atlassianToml != "") ''/^\[mcp_servers\.atlassian(\.|\])/{ skip = 1; next }''}
@@ -135,22 +165,8 @@ in
           printf '\n[tui]\nvim_mode_default = true\nnotifications = true\nnotification_method = "bel"\nnotification_condition = "always"\n\n[apps._default]\ndefault_tools_approval_mode = "writes"\napprovals_reviewer = "user"\n' >> "$tmp_config"
         fi
 
+        cat ${codexMcpToml} >> "$tmp_config"
         cat >> "$tmp_config" <<EOF
-
-    [mcp_servers.nixos]
-    command = "${lib.getExe pkgs.mcp-nixos}"
-
-    [mcp_servers.memory]
-    command = "${lib.getExe pkgs.mcp-server-memory}"
-
-    [mcp_servers.memory.env]
-    MEMORY_FILE_PATH = "${memoryFilePath}"
-
-    [mcp_servers.playwright]
-    command = "${playwrightMcp}"
-    # Codex strips the env for MCP servers: without these the browser runs headless or on
-    # XWayland (class "Chromium-browser"), which misses the Hyprland no-focus rule.
-    env_vars = ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "NIXOS_OZONE_WL", "ELECTRON_OZONE_PLATFORM_HINT"]
     ${atlassianToml}
     EOF
 

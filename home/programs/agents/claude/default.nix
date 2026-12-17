@@ -5,7 +5,13 @@ let
   memoryFilePath = "${config.home.homeDirectory}/.local/share/agent-memory/memory.json";
   claudeSwap = pkgs.callPackage ../../claude-swap.nix { };
   guard = pkgs.callPackage ../guard.nix { };
-  playwrightMcp = pkgs.callPackage ../playwright-mcp.nix { };
+  mcpServersJson = pkgs.writeText "claude-mcp-servers.json" (
+    builtins.toJSON (
+      builtins.filter (server: builtins.elem "claude" server.clients) (
+        import ../mcp-servers.nix { inherit lib pkgs config; }
+      )
+    )
+  );
   statusline = pkgs.writeShellScript "claude-statusline" ''
     input=$(cat)
 
@@ -82,43 +88,17 @@ in
   home.file.".claude/rules/host-configuration.md".text = hostInstructions;
 
   # Writable symlink into the repo so Claude (/voice, /config) can edit it without a rebuild.
-  home.file.".claude/settings.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.var.configDirectory}/home/programs/agents/claude/settings.json";
+  # Direct link, not home.file: Claude doesn't follow the hop through the read-only store.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    ln -sfn "${config.var.configDirectory}/home/programs/agents/claude/settings.json" "$HOME/.claude/settings.json"
+  '';
   # Stable path for the statusLine command in settings.json.
   home.file.".claude/statusline.sh".source = statusline;
   # Stable path for the PreToolUse Bash hook in settings.json.
   home.file.".claude/guard.sh".source = guard;
 
-  home.activation.claudeMcpNixos = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    claude_mcp="$HOME/.claude.json"
-    tmp="$(mktemp)"
-
-    mkdir -p "$HOME/.claude"
-    mkdir -p "$(dirname "${memoryFilePath}")"
-
-    if [ -f "$claude_mcp" ]; then
-      ${pkgs.jq}/bin/jq 'del(.mcpServers.nixos) | del(.mcpServers.memory) | del(.mcpServers.playwright) | del(.mcpServers.coolify)' "$claude_mcp" > "$tmp"
-    else
-      printf '{"mcpServers":{}}' > "$tmp"
-    fi
-
-    ${pkgs.jq}/bin/jq \
-      --arg nixosCmd "${lib.getExe pkgs.mcp-nixos}" \
-      --arg memoryCmd "${lib.getExe pkgs.mcp-server-memory}" \
-      --arg memoryPath "${memoryFilePath}" \
-      --arg playwrightCmd "${playwrightMcp}" \
-      --arg coolifyScript 'export COOLIFY_ACCESS_TOKEN="$(tr -d "[:space:]" < "$HOME/.config/coolify/token")"; exec ${pkgs.nodejs}/bin/npx -y @masonator/coolify-mcp' \
-      --arg sh "${pkgs.runtimeShell}" \
-      --arg grafanaCmd "${lib.getExe pkgs.mcp-grafana}" \
-      '.mcpServers = (.mcpServers // {})
-       | if .mcpServers.grafana then .mcpServers.grafana |= (.command = $grafanaCmd | .args = ["-t", "stdio"]) else . end
-       | .mcpServers.nixos = {"type": "stdio", "command": $nixosCmd, "args": []}
-       | .mcpServers.memory = {"type": "stdio", "command": $memoryCmd, "args": [], "env": {"MEMORY_FILE_PATH": $memoryPath}}
-       | .mcpServers.playwright = {"type": "stdio", "command": $playwrightCmd, "args": []}
-       | .mcpServers.coolify = {"type": "stdio", "command": $sh, "args": ["-c", $coolifyScript], "env": {"COOLIFY_BASE_URL": "https://coolify.romek.codes"}}' \
-      "$tmp" > "$tmp.new"
-
-    install -m 0600 "$tmp.new" "$claude_mcp"
-    rm -f "$tmp" "$tmp.new"
+  home.activation.claudeMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    mkdir -p "$HOME/.claude" "$(dirname "${memoryFilePath}")"
+    ${pkgs.python3}/bin/python3 ${./sync-mcp.py} ${mcpServersJson}
   '';
 }
