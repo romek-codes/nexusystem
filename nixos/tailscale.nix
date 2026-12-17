@@ -18,8 +18,8 @@
     openFirewall = true;
   };
 
+  # tailscale0 is not trusted: VPN peers (servers, phone) only reach ports the host firewall opens.
   networking.firewall = {
-    trustedInterfaces = [ "tailscale0" ];
     # required to connect to Tailscale exit nodes
     checkReversePath = "loose";
   };
