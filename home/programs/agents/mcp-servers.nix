@@ -42,7 +42,8 @@ let
         "-c"
         ''export COOLIFY_ACCESS_TOKEN="$(tr -d "[:space:]" < "$HOME/.config/coolify/token")"; exec ${pkgs.nodejs}/bin/npx -y @masonator/coolify-mcp''
       ];
-      env.COOLIFY_BASE_URL = "https://coolify.romek.codes";
+      # Over the headscale VPN (coolify-home), so the API allowlist only needs 100.64.0.0/10.
+      env.COOLIFY_BASE_URL = "http://100.64.0.2:8000";
     };
 
     # OAuth in the browser on first use (Codex: `codex mcp login klarlist`).
