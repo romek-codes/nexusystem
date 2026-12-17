@@ -5,6 +5,7 @@ let
   memoryFilePath = "${config.home.homeDirectory}/.local/share/agent-memory/memory.json";
   claudeSwap = pkgs.callPackage ../../claude-swap.nix { };
   guard = pkgs.callPackage ../guard.nix { };
+  playwrightMcp = pkgs.callPackage ../playwright-mcp.nix { };
   statusline = pkgs.writeShellScript "claude-statusline" ''
     input=$(cat)
 
@@ -105,8 +106,7 @@ in
       --arg nixosCmd "${lib.getExe pkgs.mcp-nixos}" \
       --arg memoryCmd "${lib.getExe pkgs.mcp-server-memory}" \
       --arg memoryPath "${memoryFilePath}" \
-      --arg playwrightCmd "${lib.getExe pkgs.playwright-mcp}" \
-      --arg highlightJs "${../playwright-highlight.js}" \
+      --arg playwrightCmd "${playwrightMcp}" \
       --arg coolifyScript 'export COOLIFY_ACCESS_TOKEN="$(tr -d "[:space:]" < "$HOME/.config/coolify/token")"; exec ${pkgs.nodejs}/bin/npx -y @masonator/coolify-mcp' \
       --arg sh "${pkgs.runtimeShell}" \
       --arg grafanaCmd "${lib.getExe pkgs.mcp-grafana}" \
@@ -114,7 +114,7 @@ in
        | if .mcpServers.grafana then .mcpServers.grafana |= (.command = $grafanaCmd | .args = ["-t", "stdio"]) else . end
        | .mcpServers.nixos = {"type": "stdio", "command": $nixosCmd, "args": []}
        | .mcpServers.memory = {"type": "stdio", "command": $memoryCmd, "args": [], "env": {"MEMORY_FILE_PATH": $memoryPath}}
-       | .mcpServers.playwright = {"type": "stdio", "command": $playwrightCmd, "args": ["--isolated", "--init-script", $highlightJs]}
+       | .mcpServers.playwright = {"type": "stdio", "command": $playwrightCmd, "args": []}
        | .mcpServers.coolify = {"type": "stdio", "command": $sh, "args": ["-c", $coolifyScript], "env": {"COOLIFY_BASE_URL": "https://coolify.romek.codes"}}' \
       "$tmp" > "$tmp.new"
 

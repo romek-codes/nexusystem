@@ -8,6 +8,7 @@ let
   hostInstructions = import ../system-agents.nix { inherit config; };
   memoryFilePath = "${config.home.homeDirectory}/.local/share/agent-memory/memory.json";
   codexLimits = pkgs.callPackage ../codex-limits.nix { };
+  playwrightMcp = pkgs.callPackage ../playwright-mcp.nix { };
   # Local port of openai/codex#31061 (prefix_rule reviewer = "user"), so publish
   # rules in guard.rules reach the user while auto-review handles the rest.
   # Also: MCP tools with approval_mode = "prompt" (Atlassian writes) ask the user.
@@ -146,8 +147,7 @@ in
     MEMORY_FILE_PATH = "${memoryFilePath}"
 
     [mcp_servers.playwright]
-    command = "${lib.getExe pkgs.playwright-mcp}"
-    args = ["--isolated", "--init-script", "${../playwright-highlight.js}"]
+    command = "${playwrightMcp}"
     # Codex strips the env for MCP servers: without these the browser runs headless or on
     # XWayland (class "Chromium-browser"), which misses the Hyprland no-focus rule.
     env_vars = ["WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "NIXOS_OZONE_WL", "ELECTRON_OZONE_PLATFORM_HINT"]
