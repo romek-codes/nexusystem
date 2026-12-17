@@ -155,6 +155,7 @@
         userChrome = (import ./userChrome.nix { inherit config; }).css;
 
         extensions.packages = with inputs.firefox-addons.packages."x86_64-linux"; [
+          bitwarden
           darkreader
           new-tab-override
           ublock-origin
