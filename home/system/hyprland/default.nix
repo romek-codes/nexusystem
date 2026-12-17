@@ -107,6 +107,13 @@ in
     meson
   ];
 
+  # uwsm runs Hyprland in this unit; default OOMPolicy=stop tears down the whole
+  # session when the OOM killer hits any app launched inside it.
+  xdg.configFile."systemd/user/wayland-wm@hyprland.desktop.service.d/oom-policy.conf".text = ''
+    [Service]
+    OOMPolicy=continue
+  '';
+
   xdg.configFile."electron-flags.conf".text = ''
     --enable-features=UseOzonePlatform
     --ozone-platform=wayland
