@@ -16,6 +16,9 @@
   services.tailscale = {
     enable = true;
     openFirewall = true;
+    # coolify-home advertises its public IP as a route: traffic to it goes through the VPN,
+    # so its VPN-only services (Coolify, Immich, Paperless) work by their normal names.
+    extraSetFlags = [ "--accept-routes" ];
   };
 
   # tailscale0 is not trusted: VPN peers (servers, phone) only reach ports the host firewall opens.
