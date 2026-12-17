@@ -2,6 +2,7 @@
 {
   imports = [
     ../../nixos/shared.nix
+    ../../nixos/tailscale.nix
     ./hardware-configuration.nix
     ./variables.nix
   ];
