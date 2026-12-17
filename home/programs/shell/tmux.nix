@@ -36,6 +36,12 @@ let
     # Reload config
     bind-key r source-file ~/.config/tmux/tmux.conf \; display-message "Config reloaded"
 
+    # continuum autosaves through a hook it prepends to status-right, so it must
+    # load after the status-right lines above (as a normal plugin it loads before
+    # them, the hook got overwritten and nothing was ever saved).
+    set -g @continuum-restore 'on'
+    set -g @continuum-save-interval '15'
+    run-shell ${pkgs.tmuxPlugins.continuum.rtp}
   '';
   fullTmuxConf = tmuxConf + styleConf;
 in
@@ -54,22 +60,14 @@ in
     terminal = "screen-256color";
 
     plugins = with pkgs; [
-      # Can be enabled if wanted. This causes terminal to always minimize after first open because old session is being recovered. And it seems its not being autosaved every x minutes?
-      # {
-      #   plugin = tmuxPlugins.resurrect;
-      #   extraConfig = ''
-      #     set -g @resurrect-strategy-nvim 'session'
-      #     set -g @resurrect-dir '${config.home.homeDirectory}/.tmux/resurrect'
-      #     set -g @resurrect-hook-post-save-all "sed -Ei 's| --cmd .*-vim-pack-dir||g; s| --cmd lua dofile\\(\"/nix/store/[^\"]*-wrapper-init-lua\"\\)||g; s|/etc/profiles/per-user/${config.home.username}/bin/||g; s|/nix/store/[^[:space:]]*/bin/||g' \$(readlink -f ${config.home.homeDirectory}/.tmux/resurrect/last)"
-      #   '';
-      # }
-      # {
-      #   plugin = tmuxPlugins.continuum;
-      #   extraConfig = ''
-      #     set -g @continuum-restore 'on'
-      #     set -g @continuum-save-interval '15'
-      #   '';
-      # }
+      {
+        plugin = tmuxPlugins.resurrect;
+        extraConfig = ''
+          set -g @resurrect-strategy-nvim 'session'
+          set -g @resurrect-dir '${config.home.homeDirectory}/.tmux/resurrect'
+          set -g @resurrect-hook-post-save-all "sed -Ei 's| --cmd .*-vim-pack-dir||g; s| --cmd lua dofile\\(\"/nix/store/[^\"]*-wrapper-init-lua\"\\)||g; s|/etc/profiles/per-user/${config.home.username}/bin/||g; s|/nix/store/[^[:space:]]*/bin/||g' \$(readlink -f ${config.home.homeDirectory}/.tmux/resurrect/last)"
+        '';
+      }
       tmuxPlugins.sensible
       tmuxPlugins.yank
       tmuxPlugins.tmux-which-key

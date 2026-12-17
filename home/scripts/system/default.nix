@@ -209,7 +209,7 @@ let
       done
 
       log "tmux-new-terminal session=$session"
-      uwsm app -- footclient -e tmux new-session -s "$session"
+      uwsm app -- footclient -e tmux new-session -A -s "$session"
     '';
 
 in { home.packages = [ appMenu openedWindows lock tmuxSessionPicker tmuxSessionClose tmuxSessionCloseAll tmuxNewTerminal ]; }
