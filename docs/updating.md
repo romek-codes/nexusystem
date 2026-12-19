@@ -23,7 +23,7 @@ Open the [command palette](command_palette.md) (tap SUPER) and pick
 | `Upgrade` | `nh os switch --update -j 1 --cores 2 -H <hostname> <configDirectory>` | Updates all flake inputs, then rebuilds. |
 | `Update` | `nix flake update` | Only updates `flake.lock`. Run `Rebuild` afterwards to install the new versions. |
 | `Search` | `nh search <term>` | Asks for a word and searches nixpkgs for packages. |
-| `Clean` | `nh clean all` | Deletes old generations and unused packages. See [Cleaning up](#cleaning-up). |
+| `Clean` | `nh clean all --keep 3 --keep-since 4d` | Deletes old generations and unused packages, but keeps the 3 newest generations and everything from the last 4 days. See [Cleaning up](#cleaning-up). |
 | `List generations` | `sudo nix-env -p /nix/var/nix/profiles/system --list-generations` | Lists the system generations with number and date. |
 
 Each entry opens a terminal, runs the command and waits for RETURN at the end,
@@ -158,16 +158,19 @@ Old generations take disk space. The config cleans up in three ways:
   and everything from the last 4 days.
 - **Boot menu**: only the last 8 generations are listed.
 
-To clean by hand:
+To clean by hand, pick `Nix helper -> Clean` in the command palette or run
+the same command yourself:
 
 ```sh
 nh clean all --keep 3 --keep-since 4d
 ```
 
-!!! warning "`Nix helper -> Clean` removes your way back"
-    The palette entry runs `nh clean all` without options. That keeps only
-    the current generation. After it you cannot roll back any more. Use it
-    when the system runs well, not right after an upgrade.
+Both keep the same generations as the `nh` cleaner, so you can still roll
+back afterwards.
+
+!!! warning "Plain `nh clean all` removes your way back"
+    Without the options, `nh clean all` keeps only the current generation.
+    After it you cannot roll back any more.
 
 ## When an update fails to build
 

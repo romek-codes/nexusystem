@@ -63,7 +63,7 @@ case "$1" in
     run_command "echo -n 'Search input: ' && read search_term && nh search \$search_term"
     ;;
   clean)
-    run_command "nh clean all"
+    run_command "nh clean all --keep 3 --keep-since 4d"
     ;;
   upgrade)
     run_command "nvd-system-diff nh os switch --update -j 1 --cores 2 -H \"$HOSTNAME\" \"$CONFIG_DIRECTORY\""
