@@ -124,7 +124,6 @@ Each host imports `../../nixos/shared.nix` and a host `home.nix` via
 - `rofi-nix-helper`: rofi menu for rebuild/update/cleanup commands.
 - `reload-theme`: toggles wallpapers, reloads Hyprland/tmux.
 - `lazycommit`: generates Conventional Commit messages via OpenRouter.
-- `openvpn`: simple NetworkManager wrapper (uses `~/.config/vpn-password`).
 
 ## Themes
 
@@ -135,7 +134,7 @@ Each host imports `../../nixos/shared.nix` and a host `home.nix` via
 
 Scripts are exposed via Home Manager from `home/scripts/`:
 
-- Blue light filter, brightness, noctalia, openvpn, screenshot, sound.
+- Blue light filter, brightness, noctalia, screenshot, sound.
 - Suspend and screen lock toggles.
 - Zen mode for focus in Hyprland.
 

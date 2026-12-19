@@ -34,15 +34,7 @@ useful on certain hardware. That is noted in the tables.
 | Display settings | Opens ddcui: brightness, contrast and other settings of external monitors. |
 | Network | Menu to connect to Wi-Fi and manage network connections. |
 | Bluetooth | Opens the Bluetooth manager (Blueman). |
-| Toggle VPN | Connects or disconnects the OpenVPN connection named `home` in NetworkManager. Needs your own setup, see the note below. |
 | Toggle suspend & screenlock | Turns automatic screen lock and suspend off or on again. Useful while watching a film or presenting. |
-
-!!! note "Toggle VPN needs your own setup"
-    The script expects a NetworkManager OpenVPN connection with the name
-    `home` and a password file. Both values are set at the top of
-    [home/scripts/openvpn/default.nix](https://github.com/romek-codes/nexusystem/blob/main/home/scripts/openvpn/default.nix)
-    (`id` and `password-file`). Change them to yours, otherwise the entry does
-    nothing useful.
 
 ### Programs
 

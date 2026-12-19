@@ -12,7 +12,6 @@
     ./theme-switch
     ./screenshot
     ./system
-    ./openvpn
     ./lazycommit
     ./fileinfo
     ./package-audit

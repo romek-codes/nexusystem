@@ -42,8 +42,6 @@ selected=$(rofi -i -dmenu -show-icons -matching fuzzy -sorting-method fzf -sort 
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Reload theme" "style" "color wallpaper style"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
-		"Toggle VPN" "application-x-openvpn-profile" "security privacy network"
-	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Close tmux session" "utilities-terminal" "tmux session close kill"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Close all tmux sessions" "utilities-terminal" "tmux session close kill"
@@ -247,9 +245,6 @@ elif [[ "$selected" == *"Color picker"* ]]; then
 	command_found=1
 elif [[ "$selected" == *"Reload theme"* ]]; then
 	reload-theme
-	command_found=1
-elif [[ "$selected" == *"Toggle VPN"* ]]; then
-	openvpn-toggle
 	command_found=1
 elif [[ "$selected" == *"Close tmux session"* ]]; then
 	tmux-session-close

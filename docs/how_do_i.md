@@ -373,10 +373,6 @@ Check the state with:
 tailscale status
 ```
 
-!!! note
-    `Toggle VPN` in the command palette is for an OpenVPN connection. It has
-    nothing to do with Tailscale.
-
 ## Resources
 
 Finding packages and options:
