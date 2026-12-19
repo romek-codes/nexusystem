@@ -66,7 +66,7 @@ selected=$(rofi -i -dmenu -show-icons -matching fuzzy -sorting-method fzf -sort 
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Open terminal (SUPER + ENTER)" "utilities-terminal" "term foot wm console shell command"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
-		"Network (SUPER + ENTER)" "networkmanager" "network internet wifi ethernet connection"
+		"Network" "networkmanager" "network internet wifi ethernet connection"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Lock screen (SUPER + CTRL + L)" "system-lock-screen" "lock screen ls security hyprlock"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
