@@ -3,8 +3,7 @@
 ## Project overview
 
 This repo is a NixOS + Home Manager configuration called "nexusystem". It
-targets Hyprland, supports multiple hosts, and optionally includes a
-self-hosted server stack over Tailscale.
+targets Hyprland and supports multiple hosts.
 
 ## Flake structure
 
@@ -27,7 +26,6 @@ self-hosted server stack over Tailscale.
 - `nixos/`: system-level modules (boot, gpu, audio, etc.).
 - `home/`: Home Manager modules for programs, scripts, and system UI.
 - `themes/`: Stylix/base16 theme definitions.
-- `server-modules/`: self-hosted service modules (nginx, nextcloud, etc.).
 - `helpers/`: shared helper modules.
 
 ## Hosts
@@ -137,16 +135,6 @@ Scripts are exposed via Home Manager from `home/scripts/`:
 - Blue light filter, brightness, noctalia, screenshot, sound.
 - Suspend and screen lock toggles.
 - Zen mode for focus in Hyprland.
-
-## Security considerations
-
-- `hosts/meshify/secrets/` wires sops-nix into Home Manager; secrets live in
-  `hosts/meshify/secrets/secrets.yaml` (encrypted).
-- Age key file path is hard-coded to `/home/hadi/.config/sops/age/keys.txt`.
-- Server modules assume domain `hadi.diy` with ACME via Cloudflare DNS.
-- Headscale exposes DERP on UDP 3478 and serves UI at `/web`.
-- Hoarder runs in OCI containers; browser container uses `--no-sandbox`.
-- Meilisearch has no master key set (local-only + reverse-proxied).
 
 ## Build and test commands
 

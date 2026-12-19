@@ -110,7 +110,6 @@ Each host includes:
 - `configuration.nix` for system-wide settings
 - `home.nix` for user-level configuration
 - `variables.nix` for global variables
-- `secrets/` for sensitive data
 
 ## Installation
 

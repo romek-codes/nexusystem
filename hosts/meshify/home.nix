@@ -5,7 +5,6 @@
     ./variables.nix
     ../../home/shared.nix
     ../../home/essentials.nix
-    # ./secrets # TODO: Learn how to use secrets when needed
   ];
 
   home = {
