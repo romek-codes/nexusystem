@@ -101,6 +101,7 @@ let
   ++ lib.optional isLaptop "battery"
   ++ lib.optional isLaptop "power_profile"
   ++ [
+    "nexusystem/caffeine:bar"
     "network"
     "notifications"
     "control-center"
@@ -169,6 +170,7 @@ in
         enabled = [
           "nexusystem/ps4-battery"
           "nexusystem/shortcuts"
+          "nexusystem/caffeine"
         ];
       };
 

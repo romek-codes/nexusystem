@@ -1,0 +1,12 @@
+id = "nexusystem/caffeine"
+name = "Caffeine"
+version = "1.0.0"
+plugin_api = 3
+min_noctalia = "5.0.0"
+author = "nexusystem"
+description = "Shows whether suspend and screen lock are on or off; click toggles."
+icon = "caffeine-on"
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
