@@ -29,7 +29,6 @@
 
       gpu = {
         type = "amd";
-        dedicated = true;
       };
 
       git = {

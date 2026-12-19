@@ -66,9 +66,6 @@
 
       gpu = {
         type = "amd"; # "amd", "nvidia", "none"
-        # If your host has dedicated gpu.
-        # If you're using a laptop it probably doesnt.
-        dedicated = true;
       };
 
       git = {

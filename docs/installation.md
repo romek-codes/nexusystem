@@ -157,7 +157,6 @@ Every setting in the file, top to bottom:
 | `defaultLocale` | System language, and the format of dates and times. |
 | `extraLocale` | Regional formats: numbers, currency, paper size, measurement, address, phone. |
 | `gpu.type` | `"amd"`, `"nvidia"` or `"none"`. Right now it only decides whether `btop` is built with AMD GPU support. It does **not** install a GPU driver. |
-| `gpu.dedicated` | Not read by any module at the moment. Leave it as it is. |
 | `git.username`, `git.email` | Name and email for your git commits. Change them, the defaults are the author's. |
 | `git.signingKey` | GPG key ID to sign commits with. Leave `null` if you do not sign commits. See [GitHub keys](usage_tips.md#github-keys-ssh-gpg). |
 | `autoUpgrade` | `true`: every night at 04:00 the system updates nixpkgs and rebuilds itself. Recommended: `false`. See [Updating](updating.md). |

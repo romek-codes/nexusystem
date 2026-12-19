@@ -29,7 +29,6 @@
 
       gpu = {
         type = "none";
-        dedicated = false;
       };
 
       git = {
