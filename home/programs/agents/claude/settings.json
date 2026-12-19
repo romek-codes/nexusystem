@@ -30,7 +30,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__.*",
+        "matcher": "Bash|Read|Grep|mcp__.*",
         "hooks": [
           {
             "type": "command",

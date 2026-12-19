@@ -13,7 +13,7 @@ let
     builtins.toJSON { browser.contextOptions.colorScheme = "dark"; }
   );
   jq = lib.getExe pkgs.jq;
-  rbw = lib.getExe pkgs.rbw;
+  bwVault = "${import ../../scripts/bitwarden/bw-vault.nix { inherit pkgs; }}/bin/bw-vault";
 in
 pkgs.writeShellScript "playwright-mcp" ''
   dir="$HOME/.config/playwright-mcp"
@@ -27,17 +27,20 @@ pkgs.writeShellScript "playwright-mcp" ''
     set -- --storage-state "$state" "$@"
   fi
 
-  # Vaults: "default" = plain rbw, others = rbw profiles (RBW_PROFILE).
+  # Vaults from bw-vault (official bw CLI), unlocked by the user via SUPER + B.
   # Never prompt here (MCP start has no user): locked vault = skipped.
+  # Only the folder's items are fetched; values stay in pipes and variables.
   all='[]'
   locked=""
-  for p in ''${PLAYWRIGHT_MCP_SECRETS_PROFILES:-personal default}; do
-    [ "$p" = default ] && rp="" || rp="$p"
-    if RBW_PROFILE="$rp" ${rbw} unlocked >/dev/null 2>&1; then
-      all=$({ printf '%s' "$all"; RBW_PROFILE="$rp" ${rbw} list --raw; } | ${jq} -s --arg p "$rp" --arg f "$folder" '
-        .[0] + [.[1][] | select(.folder == $f and .type == "Login") + {profile: $p}]')
+  for v in ''${PLAYWRIGHT_MCP_SECRETS_VAULTS:-$(${bwVault} vaults)}; do
+    if ${bwVault} unlocked "$v"; then
+      fid=$(${bwVault} "$v" list folders 2>/dev/null | ${jq} -r --arg f "$folder" 'map(select(.name == $f))[0].id // ""')
+      [ -z "$fid" ] && continue
+      all=$({ printf '%s' "$all"; ${bwVault} "$v" list items --folderid "$fid"; } | ${jq} -s --arg v "$v" '
+        .[0] + [.[1][] | select(.type == 1)
+          | {id, name, uris: [.login.uris[]?.uri], user: .login.username, password: .login.password, vault: $v}]')
     else
-      locked="$locked $p"
+      locked="$locked $v"
     fi
   done
 
@@ -57,27 +60,26 @@ pkgs.writeShellScript "playwright-mcp" ''
     echo "with browser_type / browser_fill_form; the MCP fills in the real value."
     if [ -n "$locked" ]; then
       echo
-      echo "Vaults locked or not set up at start:$locked. Ask the user to run \`rbw unlock\`"
-      echo "(\`RBW_PROFILE=<name> rbw unlock\` for a named vault), then restart the agent."
+      echo "Vaults locked or not set up at start:$locked. Ask the user to unlock them"
+      echo "(SUPER + B, \"Unlock <vault>\" row), then restart the agent."
     fi
     echo
     echo "| Vault | Entry | Sites | Username | Password |"
     echo "|---|---|---|---|---|"
     printf '%s' "$entries" | ${jq} -r '.[]
-      | "| \(if .profile == "" then "default" else .profile end) | \(.name) | \([.uris[]?] | join(", ")) | \(if .user then "`\(.key)_USER`" else "-" end) | `\(.key)_PASSWORD` |"'
+      | "| \(.vault) | \(.name) | \([.uris[]?] | join(", ")) | \(if .user then "`\(.key)_USER`" else "-" end) | `\(.key)_PASSWORD` |"'
   } > "$index"
 
   # dotenv: single quotes, else backticks, else double quotes (all literal).
-  # A value with all three quote kinds can't be written; that line is skipped.
-  env=$(printf '%s' "$entries" | ${jq} -r '.[] | "\(.id)\t\(.key)\t\(.profile)"' | while IFS=$'\t' read -r id key rp; do
-    RBW_PROFILE="$rp" ${rbw} get --raw "$id" | ${jq} -r --arg k "$key" --arg sq "'" '
-      def q: if (contains($sq) | not) then $sq + . + $sq
-        elif (contains("`") | not) then "`" + . + "`"
-        elif (contains("\"") | not) then "\"" + . + "\""
-        else error("\($k): value has all three quote kinds, skipped") end;
-      (if .data.username then "\($k)_USER=\(.data.username | q)" else empty end),
-      (if .data.password then "\($k)_PASSWORD=\(.data.password | q)" else empty end)'
-  done)
+  # A value with all three quote kinds can't be written; that entry is skipped.
+  env=$(printf '%s' "$entries" | ${jq} -r --arg sq "'" '
+    def q: if (contains($sq) | not) then $sq + . + $sq
+      elif (contains("`") | not) then "`" + . + "`"
+      elif (contains("\"") | not) then "\"" + . + "\""
+      else null end;
+    .[] | .key as $k
+    | (if .user then (.user | q) as $u | if $u then "\($k)_USER=\($u)" else empty end else empty end),
+      (if .password then (.password | q) as $p | if $p then "\($k)_PASSWORD=\($p)" else empty end else empty end)')
   if [ -n "$env" ]; then
     # fd 3 survives exec (a bare <(...) closes after `set`).
     exec 3< <(printf '%s\n' "$env")

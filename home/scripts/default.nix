@@ -3,6 +3,7 @@
     ./command-palette
     ./reload-theme
     ./rofi-nix-helper
+    ./bitwarden
     ./sounds
     ./brightness
     ./suspend-and-screen-lock

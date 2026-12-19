@@ -8,7 +8,7 @@ selected=$(rofi -i -dmenu -show-icons -matching fuzzy -sorting-method fzf -sort 
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Open browser" "${MAIN_BROWSER_ICON}" "zen firefox chrome web internet"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
-		"Bitwarden (SUPER + B)" "bitwarden" "rbw bw passwords login auth security"
+		"Bitwarden (SUPER + B)" "bitwarden" "bw passwords login auth security add new edit change entry totp"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
 		"Search apps (SUPER + P)" "applications-all" "applications programs software launcher menu"
 	printf "%s\0icon\x1f%s\x1fmeta\x1f%s\n" \
@@ -255,7 +255,7 @@ elif [[ "$selected" == *"Close all tmux sessions"* ]]; then
 	fi
 	command_found=1
 elif [[ "$selected" == *"Bitwarden"* ]]; then
-	rofi-rbw
+	bitwarden-menu
 	command_found=1
 elif [[ "$selected" == *"Screenshot"* ]]; then
 	sleep 0.2 && screenshot region swappy

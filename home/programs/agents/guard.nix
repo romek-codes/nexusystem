@@ -31,6 +31,15 @@ writeShellScript "agent-guard" ''
       ;;
   esac
 
+  # Text an agent sends: shell command, function or code (MCP tools).
+  payload=$(printf '%s' "$input" | ${jq}/bin/jq -r '[.tool_input.command, .tool_input.function, .tool_input.code] | map(select(. != null)) | join("\n")')
+
+  # Unlocked Bitwarden vaults: session keys and entry lists of bw-vault (any tool, any path form).
+  path=$(printf '%s' "$input" | ${jq}/bin/jq -r '.tool_input.file_path // .tool_input.path // empty')
+  if printf '%s\n%s' "$payload" "$path" | ${gnugrep}/bin/grep -qE 'run/user/[0-9]+/bitwarden-vault|RUNTIME_DIR\}?/bitwarden-vault'; then
+    block "Bitwarden vault sessions are off limits; type the secret NAMES from ~/.config/playwright-mcp/secrets.md into the browser instead"
+  fi
+
   [ -z "$cmd" ] && exit 0
 
   # Unsigned commits.
@@ -59,6 +68,14 @@ writeShellScript "agent-guard" ''
   fi
   end="([[:space:];&|)]|$)"
   opts="([[:space:]]+(-[Cc][[:space:]]+$q|--[a-z-]+(=$q)?|-[a-zA-Z]+))"
+
+  # Vault values stay out of context; logins go through Playwright MCP secrets.
+  # Each bw / bw-vault call in command position (also with a path or VAR=x in front);
+  # only `bw generate|status` and `bw-vault status|unlocked|vaults` pass.
+  if printf '%s' "$cmd" | ${gnugrep}/bin/grep -oE "(^|[;&|(\`])[[:space:]]*(sudo[[:space:]]+)?(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*([^[:space:];&|]*/)?(bw|bw-vault)([[:space:]]+[a-z-]+)?([[:space:];&|)]|$)" \
+    | ${gnugrep}/bin/grep -qvE "(bw[[:space:]]+(generate|status)|bw-vault[[:space:]]+(status|unlocked|vaults))[[:space:];&|)]*$"; then
+    block "no bw / bw-vault for agents; type the secret NAMES from ~/.config/playwright-mcp/secrets.md into the browser instead"
+  fi
 
   # Git global options in front of push (git -C x push) miss prefix rules.
   # Claude asks here. Codex can't ask from a hook, so it is sent back to a

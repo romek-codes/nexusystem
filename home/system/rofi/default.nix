@@ -1,6 +1,6 @@
 { config, pkgs, lib, ... }: {
 
-  home.packages = with pkgs; [ rofimoji rofi-rbw-wayland rofi-network-manager ];
+  home.packages = with pkgs; [ rofimoji rofi-network-manager ];
 
   stylix.targets.rofi.enable = false;
   programs.rofi = {

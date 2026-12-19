@@ -11,7 +11,7 @@ targets Hyprland and supports multiple hosts.
   `work`, `iso`.
 - Shared modules include Home Manager, Stylix, and Lanzaboote.
 - Overlays pin `dbgate` and `rpcs3` from `nixpkgs-old`, plus custom builds of
-  `wl-clipboard` and `rofi-rbw-wayland`.
+  `wl-clipboard`.
 
 ## Key docs
 

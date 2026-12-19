@@ -14,7 +14,7 @@
 | Lock screen | CTRL + :material-microsoft-windows: + L | — |
 | Launch an app | :material-microsoft-windows: + P | — |
 | Search opened windows | :material-microsoft-windows: + TAB | ALT + TAB |
-| Rofi-rbw (Bitwarden) | :material-microsoft-windows: + B | — |
+| Bitwarden (search, type, copy, add, edit) | :material-microsoft-windows: + B | — |
 | Calculator | :material-microsoft-windows: + C | — |
 | Change keyboard layout | :material-microsoft-windows: + SPACE | — |
 | Close window | :material-microsoft-windows: + Q | — |

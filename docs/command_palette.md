@@ -44,7 +44,7 @@ useful on certain hardware. That is noted in the tables.
 | Search apps (SUPER + P) | List of all installed programs. Type and press ENTER to start one. |
 | Open terminal (SUPER + ENTER) | Opens a terminal with tmux (several terminals in one window). If tmux sessions exist, you first choose between a new one and an existing one. |
 | File explorer (SUPER + E) | Opens the file manager (Thunar). |
-| Bitwarden (SUPER + B) | Password search. Needs a one-time setup, see [Usage tips](usage_tips.md#bitwarden-rbw-setup-and-important-commands). |
+| Bitwarden (SUPER + B) | Search, type and copy logins, add and edit entries. Needs a one-time setup, see [Usage tips](usage_tips.md#bitwarden-setup-and-usage). |
 | Calculator (SUPER + C) | Type a calculation, see the result. |
 | Color picker | Click any pixel on the screen. Its color code is copied to the clipboard. |
 | Close tmux session | Pick one tmux session and close it, after a confirmation. |

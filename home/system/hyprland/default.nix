@@ -269,6 +269,13 @@ in
           center = true;
           match.tag = "modal";
         }
+        # Bitwarden picker: entry editor and setup login terminal
+        {
+          float = true;
+          center = true;
+          size = "1000 650";
+          match.class = "^(bitwarden-edit|bw-vault-setup)$";
+        }
         {
           float = true;
           match.title = "^(Media viewer)$";

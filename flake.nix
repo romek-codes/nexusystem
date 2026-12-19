@@ -107,14 +107,6 @@
                   };
               })
               (final: prev: {
-                # `rbw edit` corrupts entries that have their own item key ("invalid mac" on every
-                # later command). Upstream fix, not merged yet: https://github.com/doy/rbw/pull/368
-                # Drop this once a release contains it.
-                rbw = prev.rbw.overrideAttrs (old: {
-                  patches = (old.patches or [ ]) ++ [ ./nixos/patches/rbw-edit-item-key.patch ];
-                });
-              })
-              (final: prev: {
                 openldap = prev.openldap.overrideAttrs (_: {
                   doCheck = false;
                 });

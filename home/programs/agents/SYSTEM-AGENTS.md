@@ -86,6 +86,9 @@
 ## Playwright MCP browser
 
 - Hyprland places the browser automatically on the highest empty workspace of the focused monitor (9, then 8, ...; another monitor if all are full), without focus. Do not move, focus, or resize it via `hyprctl`; just tell the user which workspace if they need to watch.
+- Each browser starts with the cookies saved in `~/.config/playwright-mcp/storage-state.json`. For a local development app, check its repo instructions for a documented throwaway login and use it only on the local stack. For SSO, OTP, or an undocumented login, ask the user to sign in. After any login, save the session right away with `browser_run_code_unsafe`: `async (page) => { await page.context().storageState({ path: '/home/romek/.config/playwright-mcp/storage-state.json' }); }`. New browsers pick it up; the current one already has it.
+- That file holds live session cookies. Never print, copy, or commit it.
+- Login needed and no saved session: look up the site in `~/.config/playwright-mcp/secrets.md` and type the listed names (e.g. `GITHUB_USER`, `GITHUB_PASSWORD`) with `browser_type` / `browser_fill_form`; the MCP types the real value. Never read typed values back (`browser_evaluate`, `browser_run_code_unsafe`) and never run `bw` or `bw-vault`. Site not listed: ask the user to sign in. TOTP codes are not available.
 
 ## Previous agent sessions
 
