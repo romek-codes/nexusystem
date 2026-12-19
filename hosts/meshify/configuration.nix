@@ -17,6 +17,21 @@
     SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", MODE="0666"
   '';
 
+  # SSH for the work PC, reachable only over the VPN (tailscale0), key only.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+  users.users."${config.var.username}".openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZ3zIWs8jcySJKAoEg3Zif8vP8O9CCwv6x1xxFtD7qH work-pc"
+  ];
+
   # Don't touch this
   system.stateVersion = "24.05";
 }
