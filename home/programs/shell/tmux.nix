@@ -65,6 +65,8 @@ in
         extraConfig = ''
           set -g @resurrect-strategy-nvim 'session'
           set -g @resurrect-dir '${config.home.homeDirectory}/.tmux/resurrect'
+          # Agent panes come back with their latest conversation in that directory.
+          set -g @resurrect-processes '"claude->claude --continue"'
           set -g @resurrect-hook-post-save-all "sed -Ei 's| --cmd .*-vim-pack-dir||g; s| --cmd lua dofile\\(\"/nix/store/[^\"]*-wrapper-init-lua\"\\)||g; s|/etc/profiles/per-user/${config.home.username}/bin/||g; s|/nix/store/[^[:space:]]*/bin/||g' \$(readlink -f ${config.home.homeDirectory}/.tmux/resurrect/last)"
         '';
       }

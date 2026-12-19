@@ -115,6 +115,8 @@ let
 
       log "tmux-session-close-all confirmed"
       tmux kill-server
+      # Otherwise the next terminal would restore the sessions that were just closed.
+      rm -f "$HOME/.tmux/resurrect/last"
     '';
 
   tmuxSessionClose = pkgs.writeShellScriptBin "tmux-session-close"
@@ -166,6 +168,8 @@ let
 
       log "tmux-session-close session=$selected"
       tmux kill-session -t "$selected"
+      # Last session closed: nothing should come back on the next terminal.
+      tmux has-session 2>/dev/null || rm -f "$HOME/.tmux/resurrect/last"
     '';
 
   tmuxNewTerminal = pkgs.writeShellScriptBin "tmux-new-terminal"
