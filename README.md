@@ -118,6 +118,7 @@ If you're new, use the Quickstart below. It covers USB creation, install, host
 setup, and rebuild steps.
 
 - [QUICKSTART](QUICKSTART.md)
+- [Step-by-step installation guide](docs/installation.md)
 
 ## Documentation
 

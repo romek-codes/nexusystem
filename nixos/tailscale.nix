@@ -16,8 +16,8 @@
   services.tailscale = {
     enable = true;
     openFirewall = true;
-    # coolify-home advertises its public IP as a route: traffic to it goes through the VPN,
-    # so its VPN-only services (Coolify, Immich, Paperless) work by their normal names.
+    # Use subnet routes approved on the control server. A server can advertise its own public IP
+    # as a route, so its VPN-only services stay reachable by their normal names.
     extraSetFlags = [ "--accept-routes" ];
   };
 

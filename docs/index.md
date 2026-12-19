@@ -11,7 +11,7 @@ customization effortless.
 ## Universal Features
 
 - 🔎 **Command palette** - perform many actions under one key! See
-  `home/scripts/command-palette/default.nix`.
+  [Command palette](command_palette.md).
 - 🎨 **Consistent Theming** - base16 & stylix-powered themes across all
   applications.
 - ⌨️ **Keyboard-focused navigation** - vim-like keybindings everywhere
@@ -67,12 +67,23 @@ The repo is split into a few main areas:
 If you're new, use the Quickstart below. It covers USB creation, install, host
 setup, and rebuild steps.
 
-- [Quickstart](quickstart.md)
+- [Quickstart](quickstart.md): the short version.
+- [Installation](installation.md): every step and every setting explained.
 
 ## Documentation
 
 See the `docs/` folder for full details and guides, or browse the published docs:
 https://romek-codes.github.io/nexusystem/
+
+- [Usage tips](usage_tips.md): first steps on the desktop.
+- [Command palette](command_palette.md): every entry and how to add your own.
+- [Keybindings](keybindings.md)
+- [How do I...](how_do_i.md): add programs, keybindings, modules, and where
+  to look things up.
+- [Themes](themes.md)
+- [Updating](updating.md): rebuild, upgrade, roll back, clean up.
+- [Your own copy and upstream changes](git_workflow.md): commit your changes
+  and pull new ones.
 
 ## Credits
 

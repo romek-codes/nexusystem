@@ -1,20 +1,19 @@
 # Keybindings
 
-> [!NOTE]
-> :material-microsoft-windows: is the Windows key by default, and maps to Command on macOS keyboards.
+!!! note
+    :material-microsoft-windows: is the Windows key by default, and maps to Command on macOS keyboards.
 
 ### System
 | Description | Keybinding | Alternate |
 | -- | -- | -- |
-| -- | -- | — |
-| Open Command Palette | :material-microsoft-windows: | — |
-| Switch Workspace | :material-microsoft-windows: + 1-9 | — |
-| Move app to Workspace | SHIFT + :material-microsoft-windows: + 1-9 | — |
-| Terminal (footclient) | :material-microsoft-windows: + RETURN | — |
+| Open [Command Palette](command_palette.md) | :material-microsoft-windows: (tap) | — |
+| Switch Workspace | :material-microsoft-windows: + 1-9, 0 | — |
+| Move app to Workspace | SHIFT + :material-microsoft-windows: + 1-9, 0 | — |
+| Terminal (footclient + tmux) | :material-microsoft-windows: + RETURN | — |
 | File explorer (thunar) | :material-microsoft-windows: + E | — |
 | Lock screen | CTRL + :material-microsoft-windows: + L | — |
 | Launch an app | :material-microsoft-windows: + P | — |
-| Search opened windows | :material-microsoft-windows: + TAB | ALTTAB |
+| Search opened windows | :material-microsoft-windows: + TAB | ALT + TAB |
 | Rofi-rbw (Bitwarden) | :material-microsoft-windows: + B | — |
 | Calculator | :material-microsoft-windows: + C | — |
 | Change keyboard layout | :material-microsoft-windows: + SPACE | — |
@@ -33,12 +32,13 @@
 | Screenshot region | :material-microsoft-windows: + PRINT | — |
 | Screenshot monitor | PRINT | — |
 | Screenshot window | SHIFT + :material-microsoft-windows: + PRINT | — |
-| Screenshot region then edit | ALTPRINT | :material-microsoft-windows: + A |
+| Screenshot region then edit | ALT + PRINT | :material-microsoft-windows: + A |
 | Toggle Noctalia | SHIFT + :material-microsoft-windows: + T | — |
 | Clipboard history with rofi | :material-microsoft-windows: + V | — |
 | Nerdfont and emoji picker with rofi | SHIFT + :material-microsoft-windows: + E | — |
 | Toggle blue light | :material-microsoft-windows: + F2 | — |
-| Move Window (mouse left click) | :material-microsoft-windows: + LEFT | — |
+| Toggle screen mirror | :material-microsoft-windows: + M | — |
+| Move Window (mouse left click) | :material-microsoft-windows: + MOUSE LEFT | — |
 | Resize Window (mouse right click) | :material-microsoft-windows: + MOUSE RIGHT | — |
 
 ### Tmux
@@ -64,7 +64,5 @@
 | Open link in new tab (vimium) | SHIFT + F |
 | Search in page (vimium) | / |
 | Next / Previous search (vimium) | n / SHIFT + N |
-| Next / Previous search (vimium) | n / SHIFT + N |
-| Back / Forward page (vimium) | SHIFT + H / SHIFT + L |
 | Back / Forward page (vimium) | SHIFT + H / SHIFT + L |
 | New tab (vimium) | t |

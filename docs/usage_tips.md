@@ -2,7 +2,7 @@
 
 ## Essentials (Hyprland)
 
-- Command palette: :material-microsoft-windows:
+- Command palette: :material-microsoft-windows: (tap once). All entries: [Command palette](command_palette.md).
 - Switch workspace: :material-microsoft-windows: + {number}
 - Move window to workspace: SHIFT + :material-microsoft-windows: + {number}
 - Program list: :material-microsoft-windows: + P
@@ -17,6 +17,9 @@ More keybindings: [Keybindings](keybindings.md).
 ## Quick actions
 
 - Rebuild from the command palette (apply changes after modifying config): `Nix helper -> Rebuild`
+- Update the system: `Nix helper -> Upgrade`. See [Updating](updating.md).
+- Add programs, keybindings and more: [How do I...](how_do_i.md).
+- Connect your devices with Tailscale: [How do I...](how_do_i.md#use-tailscale-vpn-between-my-devices).
 
 ## Bitwarden (rbw) setup and important commands
 

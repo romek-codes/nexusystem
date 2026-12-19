@@ -1,5 +1,8 @@
 # Quickstart
 
+This is the short version. Every step is explained in detail in
+[docs/installation.md](docs/installation.md).
+
 ## 1) Create a NixOS installer USB
 
 1. Download the NixOS ISO: https://nixos.org/download/#nixos-iso

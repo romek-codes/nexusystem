@@ -59,6 +59,12 @@
 - If using sandbox-only evidence, say explicitly: `Sandbox result only. Not host truth.`
 - If sandbox and host evidence conflict, trust host evidence and explain mismatch.
 
+## Headscale device registration
+
+- For a device showing `headscale auth register`, follow the generic approval
+  procedure in `docs/how_do_i.md` in the nexusystem repo. Use the actual host,
+  account and one-time auth request ID provided for the task; verify the new node.
+
 ## Repo workflow
 
 - If repo has `flake.nix` or obvious Nix dev env, inspect it first.

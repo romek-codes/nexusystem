@@ -9,5 +9,7 @@ The process is straight-forward.
 - Write your changes (new theme, bug fixes, issues fix, ...).
 - Create a Pull Request against the main branch of nexusystem.
 
-> [!IMPORTANT]
-> Don't push your host's folder
+!!! warning
+    Don't push your host's folder. See
+    [Your own copy and upstream changes](git_workflow.md) for how to keep your
+    own changes apart.

@@ -52,7 +52,14 @@ extra:
 nav:
   - Home: index.md
   - Quickstart: quickstart.md
-  - Themes: themes.md
-  - Keybindings: keybindings.md
-  - Usage tips: usage_tips.md
+  - Installation: installation.md
+  - Using it:
+      - Usage tips: usage_tips.md
+      - Command palette: command_palette.md
+      - Keybindings: keybindings.md
+      - How do I...: how_do_i.md
+      - Themes: themes.md
+  - Maintaining:
+      - Updating: updating.md
+      - Your copy and upstream: git_workflow.md
   - Contributing: contributing.md
